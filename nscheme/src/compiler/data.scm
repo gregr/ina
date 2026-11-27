@@ -15,8 +15,8 @@
   (define s64-min (- 2^63))
   (define s64-max (- 2^63 1))
   (define u64-max (- 2^64 1))
-  (define (s64 x) (let ((x (integer-floor-mod x 2^64))) (if (< x 2^63) x (- x 2^64))))
-  (define (u64 x) (integer-floor-mod x 2^64)))
+  (define (u64 x) (bitwise-and x u64-max))
+  (define (s64 x) (let ((x (u64 x))) (if (< x 2^63) x (- x 2^64)))))
 
 ;; TODO: arity is not specific enough
 (splicing-local
