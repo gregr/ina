@@ -74,6 +74,7 @@
                                         " .byte " (string-join*
                                                     "," (map number->string (bytes->list r1)))
                                         "\n"))))))
+                 ((zero) (emit (string-append " .zero " (number->string r1) "\n")))
                  (else (fail op r1))))
       ((op r1 r2)
        (let ((fail (lambda () (fail op r1 r2))))
