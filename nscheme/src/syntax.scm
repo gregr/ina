@@ -27,11 +27,10 @@
                          (cond ((null? m*.outer) m*.inner)
                                ((null? m*.inner) (reverse m*.outer))
                                (else             (loop m*.outer m*.inner))))
-                       (cons (car m*.outer)
-                             (let loop ((m*.outer (cdr m*.outer)) (m* m*.inner))
-                               (if (null? m*.outer)
-                                   m*
-                                   (loop (cdr m*.outer) (cons (car m*.outer) m*))))))))))
+                       (let loop ((m*.outer (cdr m*.outer)) (m* (cons (car m*.outer) m*.inner)))
+                         (if (null? m*.outer)
+                             m*
+                             (loop (cdr m*.outer) (cons (car m*.outer) m*)))))))))
    (define (syntax-represent s)
      (let* ((repr        (list (list 'datum (syntax->datum s))))
             (note        (syntax-note s))
