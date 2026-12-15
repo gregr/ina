@@ -275,6 +275,7 @@
 (define (E-check-letrec e)
   ;; TODO: recognize prim-call operands that are no-escape or eligible for support
   (mdefine bound* '())
+  (define (fresh name note) (let ((x (evar name note))) (set-evar-refcount! x 0) x))
   (define (make-ref x) (inc-evar-refcount! x) (E:ref #f x))
   (define (evar-bnd x) (evar-data1 x))
   (define (bind! v initialized?)
@@ -289,8 +290,7 @@
                                        (mvector-set! x 1 #t)
                                        (when (binding-initialized? x) (binding-force! x))))
   (define (binding-init-var?    x)   (mvector-ref x 2))
-  (define (binding-init-var     x)   (or (binding-init-var? x) (let ((init (evar 'init? #f)))
-                                                                 (set-evar-refcount! init 0)
+  (define (binding-init-var     x)   (or (binding-init-var? x) (let ((init (fresh 'init? #f)))
                                                                  (mvector-set! x 2 init)
                                                                  init)))
   (define (binding-support!     x t) (mvector-set! x 3 (cons t (mvector-ref x 3))))
@@ -344,7 +344,7 @@
                           lhs
                           (let ((init (binding-init-var? bnd)))
                             (if init
-                                (let ((tmp (evar (evar-name lhs) (evar-note lhs))))
+                                (let ((tmp (fresh (evar-name lhs) (evar-note lhs))))
                                   (set! init* (cons init init*))
                                   (E:let tmp rhs (E:seq (E:set-box! (make-ref init) (E:quote #t))
                                                         (make-ref tmp))))
