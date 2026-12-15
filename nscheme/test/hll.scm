@@ -6,7 +6,6 @@
 ;;; VHLL for testing ;;;
 ;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Expr    ::= Var
-;;           | Primop
 ;;           | Literal
 ;;           | (quote <value>)
 ;;           | (if Expr Expr Expr)
@@ -21,7 +20,6 @@
 ;; Param*  ::= Param | (Param ...) | (Param Param ... . Param)
 ;; Param   ::= Var | #f
 ;; Var     ::= <symbol>
-;; Primop  ::= <symbol>
 ;; Literal ::= #f | #t | <number> | <string>
 (define (VHLL->HLL P name=>primop)
   (define (apply! proc x) (apply proc (syntax->list x)))
@@ -47,7 +45,6 @@
                 (loop (cons e^ e) (car e*) (cdr e*)))))))
   (define (make-call note rator . rand*) (HLL:call note rator rand*))
   (define (make-case-lambda note . clause*) (HLL:case-lambda note clause*))
-  (define (primop name) (HLL:quote note.empty (cdr (assoc name name=>primop))))
   (define (simple-note note) (if (and (vector? note) (< 0 (vector-length note)))
                                  (list 'source (vector-ref note 0))
                                  note))
