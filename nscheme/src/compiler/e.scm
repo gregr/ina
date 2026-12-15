@@ -1,15 +1,16 @@
 (define-record-type (lambda (x) (list 'eprim (eprim-name x))) make-eprim eprim?
-  eprim-name)
+  eprim-name eprim-arity
+  ;; eprim-safe-call is an optional lambda clause describing prim-call operand constraints:
+  ;; - If the corresponding procedure would return #f when applied to operands, then
+  ;;   it is not safe for the eprim to be applied to those operands.
+  ;; - Its main purpose is to support safe relocation of prim-calls in optimization passes.
+  eprim-safe-call)
 (define-record-type
   (lambda (x) (list 'evar (evar-name x) (evar-note x) (evar-subst x) (evar-data1 x) (evar-data2 x)))
   make-evar evar?
   (evar-name set-evar-name!)
   evar-note
-  (evar-subst set-evar-subst!)  ; initially, either #f if not assigned to a top-level value, or an E:quote if it is
-  ;; - if we E-eval, it is an error to attempt to bind a top-level assigned evar (or is it?  maybe it's not, like E-compile case #2)
-  ;; - if we E-compile, we copy evars up front, giving the copies a #f subst, to avoid clobbering the existing subst
-  ;;   - if a binding is given (for a now-copied evar), we use that
-  ;;   - otherwise, we attempt to synthesize a binding from the subst, if it exists
+  (evar-subst set-evar-subst!)  ; this will be an E:quote if assigned to a top-level value
   (evar-data1 set-evar-data1!)
   (evar-data2 set-evar-data2!))
 (define (evar name note) (make-evar name note #f #f #f))
@@ -102,10 +103,17 @@
         (let* ((clc (car clc*)) (clc* (cdr clc*)) (a (param->arity (cl-clause-param clc))))
           (if (arity-match? a argc) (k clc) (loop clc*))))))
 
-(define (E:mistake msg . e*) (E:prim-call 'panic (cons* (E:quote #f) (E:quote msg) e*)))
-(define (E:box e) (mistake "TODO: E:box"))
-(define (E:unbox b) (mistake "TODO: E:unbox"))
-(define (E:set-box! b e) (mistake "TODO: E:set-box!"))
+(define eprim:panic        (make-eprim 'panic 1 #f))
+(define eprim:make-mvector (make-eprim 'make-mvector 2 #f))
+(define eprim:mvector-ref  (make-eprim 'mvector-ref  2 #f))
+(define eprim:mvector-set! (make-eprim 'mvector-set! 3 #f))
+
+(define (E:mistake msg . e*) (E:prim-call eprim:panic (cons* (E:quote #f) (E:quote msg) e*)))
+
+(define (make-prim-call p . rand*) (E:prim-call p rand*))
+(define (E:box      e)   (make-prim-call eprim:make-mvector (E:quote 1) e))
+(define (E:unbox    b)   (make-prim-call eprim:mvector-ref b (E:quote 0)))
+(define (E:set-box! b e) (make-prim-call eprim:mvector-set! b (E:quote 0) e))
 
 (define (E-initialize x)
   (define (evar-in-scope?     x) (evar-data1 x))
