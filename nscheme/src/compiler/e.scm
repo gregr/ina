@@ -1,10 +1,19 @@
 (define-record-type (lambda (x) (list 'eprim (eprim-name x))) make-eprim eprim?
-  eprim-name eprim-arity
-  ;; eprim-safe-call is an optional lambda clause describing prim-call operand constraints:
-  ;; - If the corresponding procedure would return #f when applied to operands, then
-  ;;   it is not safe for the eprim to be applied to those operands.
-  ;; - Its main purpose is to support safe relocation of prim-calls in optimization passes.
-  eprim-safe-call)
+  eprim-name
+  ;; For now, instead of adding transformation-specific property fields directly to eprim up front,
+  ;; we'll give each instance a unique eprim-index for use with ad hoc property tables.
+  ;; Properties might include:
+  ;; - arity
+  ;; - coarse-grained effect: #f (no effect), #t (any), alloc, read, write, io
+  ;; - result-type: #f (never returns), #t (any), or a specific type
+  ;; - safe-call
+  ;;   - an optional lambda clause describing prim-call operand constraints:
+  ;;     - If the corresponding procedure would return #f when applied to operands, then
+  ;;       it is not safe for the eprim to be applied to those operands.
+  ;;     - Its main purpose is to support safe relocation of prim-calls in optimization passes.
+  eprim-index)
+(define eprim (mlet ((index -1))
+                (lambda (name) (set! index (+ index 1)) (make-eprim name index))))
 (define-record-type
   (lambda (x) (list 'evar (evar-name x) (evar-note x) (evar-subst x) (evar-data1 x) (evar-data2 x)))
   make-evar evar?
@@ -103,10 +112,12 @@
         (let* ((clc (car clc*)) (clc* (cdr clc*)) (a (param->arity (cl-clause-param clc))))
           (if (arity-match? a argc) (k clc) (loop clc*))))))
 
-(define eprim:panic        (make-eprim 'panic 1 #f))
-(define eprim:make-mvector (make-eprim 'make-mvector 2 #f))
-(define eprim:mvector-ref  (make-eprim 'mvector-ref  2 #f))
-(define eprim:mvector-set! (make-eprim 'mvector-set! 3 #f))
+(define eprim:panic          (eprim 'panic))
+(define eprim:make-mvector   (eprim 'make-mvector))
+(define eprim:mvector?       (eprim 'mvector?))
+(define eprim:mvector-length (eprim 'mvector-length))
+(define eprim:mvector-ref    (eprim 'mvector-ref))
+(define eprim:mvector-set!   (eprim 'mvector-set!))
 
 (define (E:mistake msg . e*) (E:prim-call eprim:panic (cons* (E:quote #f) (E:quote msg) e*)))
 
