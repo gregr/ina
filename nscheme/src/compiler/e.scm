@@ -112,12 +112,22 @@
         (let* ((clc (car clc*)) (clc* (cdr clc*)) (a (param->arity (cl-clause-param clc))))
           (if (arity-match? a argc) (k clc) (loop clc*))))))
 
-(define eprim:panic          (eprim 'panic))
-(define eprim:make-mvector   (eprim 'make-mvector))
-(define eprim:mvector?       (eprim 'mvector?))
-(define eprim:mvector-length (eprim 'mvector-length))
-(define eprim:mvector-ref    (eprim 'mvector-ref))
-(define eprim:mvector-set!   (eprim 'mvector-set!))
+(define-syntax-rule (define-eprim lhs (name param ...) return-type effect constraint ...)
+  (define lhs (eprim 'name)))
+
+(define-eprim eprim:panic (panic x) #f #t)
+;; TODO: length? as return-type and constraint, instead of (and (fixnum? n) (fx<= 0 n))
+(define-eprim eprim:make-mvector (make-mvector n x) mvector? alloc
+              ((and (fixnum? n) (fx<= 0 n)) "invalid length" n))
+(define-eprim eprim:mvector? (mvector? x) boolean? #f)
+(define-eprim eprim:mvector-length (mvector-length m) fixnum? #f
+              ((mvector? m) "not an mvector" m))
+(define-eprim eprim:mvector-ref (mvector-ref m i) #t read
+              ((mvector? m) "not an mvector" m)
+              ((and (fixnum? i) (fx<= 0 i) (fx< i (mvector-length m))) "invalid index" i m))
+(define-eprim eprim:mvector-set! (mvector-set! m i x) void? write
+              ((mvector? m) "not an mvector" m)
+              ((and (fixnum? i) (fx<= 0 i) (fx< i (mvector-length m))) "invalid index" i m))
 
 (define (E:mistake msg . e*) (E:prim-call eprim:panic (cons* (E:quote #f) (E:quote msg) e*)))
 
@@ -292,7 +302,16 @@
           ((E:letrec lb* body)       (E:letrec (lb*-rhs-map loop lb*) (loop body)))))))
 
 (define (E-check-letrec e)
-  ;; TODO: recognize prim-call operands that are no-escape or eligible for support
+  ;; TODO: recognize prim-call operands that are no-escape (they will never be called) or are
+  ;; eligible for support (they can be deferred when they flow into the lhs of a binding)
+  ;; - primitives that can cause operands to escape have effect: #t or write
+  ;;   - e.g., panic, apply, mvector-set!
+  ;; - primitives whose operands are eligible for support have:
+  ;;   - a return-type that includes: procedure?
+  ;;     - e.g., cdr
+  ;;   - or have effect: alloc
+  ;;     - e.g., cons
+  ;; - all other primitives are no-escape
   (mdefine bound* '())
   (define (fresh name note) (let ((x (evar name note))) (set-evar-refcount! x 0) x))
   (define (make-ref x) (inc-evar-refcount! x) (E:ref #f x))
