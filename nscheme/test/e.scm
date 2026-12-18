@@ -151,9 +151,8 @@
       (let ((e (E-convert-letrec e)))
         (pretty-write (E-pretty-uid e))
         (displayln "E-bind-lambda:")
-        (let ((e e #;(E-bind-lambda e)))
-          (pretty-write (E-pretty-uid e)))
-        )))
+        (let ((e (E-bind-lambda e)))
+          (pretty-write (E-pretty-uid e))))))
   (newline))
 
 (define (S-test s)

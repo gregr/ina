@@ -440,3 +440,27 @@
                                           lb*.box))
                   lb*.box))))
   (let ((e (loop e))) (alist-for-each set-evar-data1! x=>old) e))
+
+(define (E-bind-lambda e)
+  (let loop ((e e))
+    (define (CL note clc*) (E:case-lambda note (clc*-rhs-map loop clc*)))
+    (E-case
+      e
+      ((E:ref note x)            e)
+      ((E:quote v)               e)
+      ((E:seq a b)               (E:seq (loop a) (loop b)))
+      ((E:if c t f)              (E:if (loop c) (loop t) (loop f)))
+      ((E:prim-call prim rand*)  (E:prim-call prim (map loop rand*)))
+      ((E:call note rator rand*) (E:call note (loop rator) (map loop rand*)))
+      ((E:case-lambda note clc*) (let ((x (evar #f #f)))
+                                   (E:letrec (list (let-binding x (CL note clc*))) (E:ref #f x))))
+      ((E:let lhs rhs body) (E-case rhs
+                                    ((E:case-lambda note clc*)
+                                     (E:letrec (list (let-binding lhs (CL note clc*))) (loop body)))
+                                    (_ (E:let lhs (loop rhs) (loop body)))))
+      ((E:letrec lb* body)
+       (E:letrec (lb*-rhs-map (lambda (rhs) (E-case rhs
+                                                    ((E:case-lambda note clc*) (CL note clc*))
+                                                    (_ (loop rhs))))
+                              lb*)
+                 (loop body))))))
