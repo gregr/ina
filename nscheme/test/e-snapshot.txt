@@ -413,7 +413,7 @@ E-check-letrec:
        (call
         (quote #<procedure cons>)
         (if
-         (prim-call mvector-ref (ref init?.1) (quote 0))
+         (prim-call mvector-ref (ref init?.2) (quote 0))
          (ref d.7)
          (prim-call
           panic
@@ -422,7 +422,7 @@ E-check-letrec:
           (quote d)
           (quote (source "test/e.scm"))))
         (if
-         (prim-call mvector-ref (ref init?.2) (quote 0))
+         (prim-call mvector-ref (ref init?.1) (quote 0))
          (ref c.4)
          (prim-call
           panic
@@ -441,14 +441,14 @@ E-check-letrec:
            (quote #f)
            (ref b.3)))))
        (begin
-        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
         (ref c.5))))
      (p.6 (call (quote #<procedure cons>) (quote c) (ref c.4)))
      (d.7
       (let*
        ((d.8 (quote 5)))
        (begin
-        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
         (ref d.8)))))
     (ref p.6))))
  (quote 1))
@@ -569,7 +569,7 @@ E-check-letrec:
           (lambda
            ()
            (if
-            (prim-call mvector-ref (ref init?.2) (quote 0))
+            (prim-call mvector-ref (ref init?.1) (quote 0))
             (ref p.6)
             (prim-call
              panic
@@ -582,7 +582,7 @@ E-check-letrec:
          (call
           (quote #<procedure cons>)
           (if
-           (prim-call mvector-ref (ref init?.1) (quote 0))
+           (prim-call mvector-ref (ref init?.2) (quote 0))
            (ref d.8)
            (prim-call
             panic
@@ -601,13 +601,13 @@ E-check-letrec:
       (let*
        ((p.7 (call (quote #<procedure cons>) (quote c) (ref c.5))))
        (begin
-        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
         (ref p.7))))
      (d.8
       (let*
        ((d.9 (quote 5)))
        (begin
-        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
         (ref d.9)))))
     (ref p.6))))
  (quote 1))
@@ -663,7 +663,7 @@ E-check-letrec:
           (lambda
            ()
            (if
-            (prim-call mvector-ref (ref init?.2) (quote 0))
+            (prim-call mvector-ref (ref init?.1) (quote 0))
             (ref p.6)
             (prim-call
              panic
@@ -678,7 +678,7 @@ E-check-letrec:
           (call
            (quote #<procedure cons>)
            (if
-            (prim-call mvector-ref (ref init?.1) (quote 0))
+            (prim-call mvector-ref (ref init?.2) (quote 0))
             (ref d.8)
             (prim-call
              panic
@@ -697,13 +697,13 @@ E-check-letrec:
       (let*
        ((p.7 (call (quote #<procedure cons>) (quote c) (ref c.5))))
        (begin
-        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
         (ref p.7))))
      (d.8
       (let*
        ((d.9 (quote 5)))
        (begin
-        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
         (ref d.9)))))
     (ref p.6))))
  (quote 1))

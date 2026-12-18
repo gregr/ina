@@ -236,7 +236,6 @@
 (define (E-pretty e)
   (let loop ((e e))
     (define (LHS-RHS lhs rhs) (list (evar-name lhs) (loop rhs)))
-    (define (LB lb) (LHS-RHS (let-binding-lhs lb) (let-binding-rhs lb)))
     (define (CLC clc) (list (param-map evar-name (cl-clause-param clc))
                             (loop (cl-clause-body clc))))
     (E-case
@@ -259,7 +258,7 @@
                                 body
                                 ((E:let lhs rhs body) (flat body (cons (LHS-RHS lhs rhs) lb*)))
                                 (_ (list 'let* (reverse lb*) (loop body))))))
-      ((E:letrec lb* body) (list 'letrec (map LB lb*) (loop body))))))
+      ((E:letrec lb* body) (list 'letrec (lb*-map LHS-RHS lb*) (loop body))))))
 
 (define (E-var-for-each f e)
   (let loop ((e e))
@@ -389,8 +388,7 @@
                                 rhs)))))
                     lb*)
                   (loop body))))
-         (let loop ((init* init*))
-           (if (null? init*) e (E:let (car init*) (E:box (E:quote #f)) (loop (cdr init*)))))))))
+         (foldl (lambda (init body) (E:let init (E:box (E:quote #f)) body)) e init*)))))
   (let ((e (Expr e)))
     (for-each (lambda (x) (set-evar-data1! x #f)) bound*)
     (E-undefer e)))
