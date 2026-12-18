@@ -146,7 +146,13 @@
     (pretty-write (E-pretty-uid e))
     (displayln "E-check-letrec:")
     (let ((e (E-check-letrec e)))
-      (pretty-write (E-pretty-uid e))))
+      (pretty-write (E-pretty-uid e))
+      (displayln "E-convert-letrec:")
+      (pretty-write (E-pretty-uid e))
+      ;; TODO:
+      ;(let ((e (E-convert-letrec e)))
+      ;  (pretty-write (E-pretty-uid e)))
+      ))
   (newline))
 
 (define (S-test s)

@@ -4,6 +4,8 @@ pretty E:
 (quote 123)
 E-check-letrec:
 (quote 123)
+E-convert-letrec:
+(quote 123)
 
 S:
 (+ 1 2)
@@ -11,12 +13,16 @@ pretty E:
 (call (quote #<procedure +>) (quote 1) (quote 2))
 E-check-letrec:
 (call (quote #<procedure +>) (quote 1) (quote 2))
+E-convert-letrec:
+(call (quote #<procedure +>) (quote 1) (quote 2))
 
 S:
 (lambda (#f #f) 5)
 pretty E:
 (lambda (_.0 _.1) (quote 5))
 E-check-letrec:
+(lambda (_.0 _.1) (quote 5))
+E-convert-letrec:
 (lambda (_.0 _.1) (quote 5))
 
 S:
@@ -33,6 +39,17 @@ pretty E:
     (ref c.2)))
   (quote 3)))
 E-check-letrec:
+(lambda
+ (a.0 b.1)
+ (call
+  (lambda
+   (c.2)
+   (call
+    (quote #<procedure +>)
+    (call (quote #<procedure *>) (ref a.0) (ref b.1))
+    (ref c.2)))
+  (quote 3)))
+E-convert-letrec:
 (lambda
  (a.0 b.1)
  (call
@@ -71,6 +88,24 @@ pretty E:
    (call (ref sum-to-n.1) (quote 10))))
  (lambda (x.6) (if (ref x.6) (quote #f) (quote #t))))
 E-check-letrec:
+(call
+ (lambda
+  (not.0)
+  (letrec
+   ((sum-to-n.1 (lambda (n.2) (call (ref loop.3) (ref n.2) (quote 0))))
+    (loop.3
+     (lambda
+      (n.4 total.5)
+      (if
+       (call (ref not.0) (call (quote #<procedure =>) (ref n.4) (quote 0)))
+       (call
+        (ref loop.3)
+        (call (quote #<procedure ->) (ref n.4) (quote 1))
+        (call (quote #<procedure +>) (ref total.5) (ref n.4)))
+       (ref total.5)))))
+   (call (ref sum-to-n.1) (quote 10))))
+ (lambda (x.6) (if (ref x.6) (quote #f) (quote #t))))
+E-convert-letrec:
 (call
  (lambda
   (not.0)
@@ -128,6 +163,32 @@ pretty E:
    (call (ref sum-to-n.1) (quote 100))))
  (lambda (x.8) (if (ref x.8) (quote #f) (quote #t))))
 E-check-letrec:
+(call
+ (lambda
+  (not.0)
+  (letrec
+   ((sum-to-n.1
+     (lambda
+      (n.2)
+      (if
+       (call (quote #<procedure =>) (ref n.2) (quote 0))
+       (quote 0)
+       (call (ref loop.3) (ref n.2) (quote 0)))))
+    (loop.3
+     (lambda
+      (n.4 total.5)
+      (call
+       (lambda
+        (total.6 n.7)
+        (if
+         (call (ref not.0) (call (quote #<procedure =>) (ref n.7) (quote 0)))
+         (call (ref loop.3) (ref n.7) (ref total.6))
+         (ref total.6)))
+       (call (quote #<procedure +>) (ref total.5) (ref n.4))
+       (call (quote #<procedure ->) (ref n.4) (quote 1))))))
+   (call (ref sum-to-n.1) (quote 100))))
+ (lambda (x.8) (if (ref x.8) (quote #f) (quote #t))))
+E-convert-letrec:
 (call
  (lambda
   (not.0)
@@ -250,6 +311,44 @@ E-check-letrec:
  (lambda
   (b.10 x.11)
   (call (quote #<procedure mvector-set!>) (ref b.10) (quote 0) (ref x.11))))
+E-convert-letrec:
+(call
+ (lambda
+  (box.0 unbox.1 set-box!.2)
+  (call
+   (lambda (sum-to-n.3) (call (ref sum-to-n.3) (quote 1000)))
+   (lambda
+    (n.4)
+    (call
+     (lambda
+      (total.5)
+      (letrec
+       ((loop.6
+         (lambda
+          (n.7)
+          (begin
+           (call
+            (ref set-box!.2)
+            (ref total.5)
+            (call
+             (quote #<procedure +>)
+             (call (ref unbox.1) (ref total.5))
+             (ref n.7)))
+           (if
+            (call (quote #<procedure <>) (quote 0) (ref n.7))
+            (call
+             (ref loop.6)
+             (call (quote #<procedure ->) (ref n.7) (quote 1)))
+            (call (quote #<procedure void>)))))))
+       (begin
+        (call (ref loop.6) (ref n.4))
+        (call (ref unbox.1) (ref total.5)))))
+     (call (ref box.0) (quote 0))))))
+ (lambda (x.8) (call (quote #<procedure make-mvector>) (quote 1) (ref x.8)))
+ (lambda (b.9) (call (quote #<procedure mvector-ref>) (ref b.9) (quote 0)))
+ (lambda
+  (b.10 x.11)
+  (call (quote #<procedure mvector-set!>) (ref b.10) (quote 0) (ref x.11))))
 
 S:
 (let ((a 1)) (letrec ((b (lambda () d)) (c b) (d 5)) c))
@@ -262,6 +361,14 @@ pretty E:
    (ref c.2)))
  (quote 1))
 E-check-letrec:
+(call
+ (lambda
+  (a.0)
+  (letrec
+   ((b.1 (lambda () (ref d.3))) (c.2 (ref b.1)) (d.3 (quote 5)))
+   (ref c.2)))
+ (quote 1))
+E-convert-letrec:
 (call
  (lambda
   (a.0)
@@ -284,6 +391,33 @@ pretty E:
    (ref c.2)))
  (quote 1))
 E-check-letrec:
+(call
+ (lambda
+  (a.0)
+  (let*
+   ((init?.1 (prim-call make-mvector (quote 1) (quote #f))))
+   (letrec
+    ((b.2 (lambda () (call (quote #<procedure cons>) (ref d.4) (ref c.3))))
+     (c.3 (ref b.2))
+     (d.4
+      (if
+       (prim-call mvector-ref (ref init?.1) (quote 0))
+       (ref e.5)
+       (prim-call
+        panic
+        (quote #f)
+        (quote "referenced uninitialized variable")
+        (quote e)
+        (quote (source "test/e.scm")))))
+     (e.5
+      (let*
+       ((e.6 (quote 5)))
+       (begin
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (ref e.6)))))
+    (ref c.3))))
+ (quote 1))
+E-convert-letrec:
 (call
  (lambda
   (a.0)
@@ -371,6 +505,42 @@ E-check-letrec:
         (ref d.6)))))
     (ref p.4))))
  (quote 1))
+E-convert-letrec:
+(call
+ (lambda
+  (a.0)
+  (let*
+   ((init?.1 (prim-call make-mvector (quote 1) (quote #f))))
+   (letrec
+    ((b.2
+      (lambda
+       ()
+       (call
+        (quote #<procedure cons>)
+        (if
+         (prim-call mvector-ref (ref init?.1) (quote 0))
+         (ref d.5)
+         (prim-call
+          panic
+          (quote #f)
+          (quote "referenced uninitialized variable")
+          (quote d)
+          (quote (source "test/e.scm"))))
+        (ref c.3))))
+     (c.3
+      (if
+       (call (quote #<procedure =>) (ref a.0) (quote 0))
+       (quote #f)
+       (ref b.2)))
+     (p.4 (call (quote #<procedure cons>) (quote c) (ref c.3)))
+     (d.5
+      (let*
+       ((d.6 (quote 5)))
+       (begin
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (ref d.6)))))
+    (ref p.4))))
+ (quote 1))
 
 S:
 (let
@@ -400,6 +570,59 @@ pretty E:
    (ref p.3)))
  (quote 1))
 E-check-letrec:
+(call
+ (lambda
+  (a.0)
+  (let*
+   ((init?.1 (prim-call make-mvector (quote 1) (quote #f)))
+    (init?.2 (prim-call make-mvector (quote 1) (quote #f))))
+   (letrec
+    ((b.3
+      (lambda
+       ()
+       (call
+        (quote #<procedure cons>)
+        (if
+         (prim-call mvector-ref (ref init?.2) (quote 0))
+         (ref d.7)
+         (prim-call
+          panic
+          (quote #f)
+          (quote "referenced uninitialized variable")
+          (quote d)
+          (quote (source "test/e.scm"))))
+        (if
+         (prim-call mvector-ref (ref init?.1) (quote 0))
+         (ref c.4)
+         (prim-call
+          panic
+          (quote #f)
+          (quote "referenced uninitialized variable")
+          (quote c)
+          (quote (source "test/e.scm")))))))
+     (c.4
+      (let*
+       ((c.5
+         (call
+          (quote #<procedure cons>)
+          (quote b?)
+          (if
+           (call (quote #<procedure =>) (ref a.0) (quote 0))
+           (quote #f)
+           (ref b.3)))))
+       (begin
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (ref c.5))))
+     (p.6 (call (quote #<procedure cons>) (quote c) (ref c.4)))
+     (d.7
+      (let*
+       ((d.8 (quote 5)))
+       (begin
+        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
+        (ref d.8)))))
+    (ref p.6))))
+ (quote 1))
+E-convert-letrec:
 (call
  (lambda
   (a.0)
@@ -520,6 +743,44 @@ E-check-letrec:
         (ref d.7)))))
     (ref p.5))))
  (quote 1))
+E-convert-letrec:
+(call
+ (lambda
+  (a.0)
+  (let*
+   ((init?.1 (prim-call make-mvector (quote 1) (quote #f))))
+   (letrec
+    ((b.2
+      (lambda
+       ()
+       (letrec
+        ((z.3 (lambda () (ref p.5))))
+        (call
+         (quote #<procedure cons>)
+         (if
+          (prim-call mvector-ref (ref init?.1) (quote 0))
+          (ref d.6)
+          (prim-call
+           panic
+           (quote #f)
+           (quote "referenced uninitialized variable")
+           (quote d)
+           (quote (source "test/e.scm"))))
+         (ref c.4)))))
+     (c.4
+      (if
+       (call (quote #<procedure =>) (ref a.0) (quote 0))
+       (quote #f)
+       (ref b.2)))
+     (p.5 (call (quote #<procedure cons>) (quote c) (ref c.4)))
+     (d.6
+      (let*
+       ((d.7 (quote 5)))
+       (begin
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (ref d.7)))))
+    (ref p.5))))
+ (quote 1))
 
 S:
 (let
@@ -554,6 +815,64 @@ pretty E:
    (ref p.4)))
  (quote 1))
 E-check-letrec:
+(call
+ (lambda
+  (a.0)
+  (let*
+   ((init?.1 (prim-call make-mvector (quote 1) (quote #f)))
+    (init?.2 (prim-call make-mvector (quote 1) (quote #f))))
+   (letrec
+    ((b.3
+      (lambda
+       ()
+       (letrec
+        ((z.4
+          (lambda
+           ()
+           (if
+            (prim-call mvector-ref (ref init?.1) (quote 0))
+            (ref p.6)
+            (prim-call
+             panic
+             (quote #f)
+             (quote "referenced uninitialized variable")
+             (quote p)
+             (quote (source "test/e.scm")))))))
+        (call
+         (quote #<procedure cons>)
+         (call
+          (quote #<procedure cons>)
+          (if
+           (prim-call mvector-ref (ref init?.2) (quote 0))
+           (ref d.8)
+           (prim-call
+            panic
+            (quote #f)
+            (quote "referenced uninitialized variable")
+            (quote d)
+            (quote (source "test/e.scm"))))
+          (ref c.5))
+         (ref z.4)))))
+     (c.5
+      (if
+       (call (quote #<procedure =>) (ref a.0) (quote 0))
+       (quote #f)
+       (ref b.3)))
+     (p.6
+      (let*
+       ((p.7 (call (quote #<procedure cons>) (quote c) (ref c.5))))
+       (begin
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (ref p.7))))
+     (d.8
+      (let*
+       ((d.9 (quote 5)))
+       (begin
+        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
+        (ref d.9)))))
+    (ref p.6))))
+ (quote 1))
+E-convert-letrec:
 (call
  (lambda
   (a.0)
@@ -707,6 +1026,66 @@ E-check-letrec:
         (ref d.9)))))
     (ref p.6))))
  (quote 1))
+E-convert-letrec:
+(call
+ (lambda
+  (a.0)
+  (let*
+   ((init?.1 (prim-call make-mvector (quote 1) (quote #f)))
+    (init?.2 (prim-call make-mvector (quote 1) (quote #f))))
+   (letrec
+    ((b.3
+      (lambda
+       ()
+       (letrec
+        ((z.4
+          (lambda
+           ()
+           (if
+            (prim-call mvector-ref (ref init?.1) (quote 0))
+            (ref p.6)
+            (prim-call
+             panic
+             (quote #f)
+             (quote "referenced uninitialized variable")
+             (quote p)
+             (quote (source "test/e.scm")))))))
+        (lambda
+         ()
+         (call
+          (quote #<procedure cons>)
+          (call
+           (quote #<procedure cons>)
+           (if
+            (prim-call mvector-ref (ref init?.2) (quote 0))
+            (ref d.8)
+            (prim-call
+             panic
+             (quote #f)
+             (quote "referenced uninitialized variable")
+             (quote d)
+             (quote (source "test/e.scm"))))
+           (ref c.5))
+          (ref z.4))))))
+     (c.5
+      (if
+       (call (quote #<procedure =>) (ref a.0) (quote 0))
+       (quote #f)
+       (ref b.3)))
+     (p.6
+      (let*
+       ((p.7 (call (quote #<procedure cons>) (quote c) (ref c.5))))
+       (begin
+        (prim-call mvector-set! (ref init?.1) (quote 0) (quote #t))
+        (ref p.7))))
+     (d.8
+      (let*
+       ((d.9 (quote 5)))
+       (begin
+        (prim-call mvector-set! (ref init?.2) (quote 0) (quote #t))
+        (ref d.9)))))
+    (ref p.6))))
+ (quote 1))
 
 S:
 (letrec
@@ -732,6 +1111,23 @@ pretty E:
    (m.4)
    (call (ref f.2) (call (quote #<procedure +>) (quote 20) (ref m.4))))))
 E-check-letrec:
+(letrec
+ ((inc.0 (lambda (n.1) (call (quote #<procedure +>) (ref n.1) (quote 1)))))
+ (letrec
+  ((f.2
+    (lambda
+     (n.3)
+     (call
+      (quote #<procedure *>)
+      (if
+       (call (quote #<procedure <>) (quote 5) (ref n.3))
+       (call (ref inc.0) (call (quote #<procedure *>) (quote 100) (ref n.3)))
+       (call (ref inc.0) (call (quote #<procedure *>) (quote 10) (ref n.3))))
+      (quote 2)))))
+  (lambda
+   (m.4)
+   (call (ref f.2) (call (quote #<procedure +>) (quote 20) (ref m.4))))))
+E-convert-letrec:
 (letrec
  ((inc.0 (lambda (n.1) (call (quote #<procedure +>) (ref n.1) (quote 1)))))
  (letrec
@@ -778,6 +1174,25 @@ pretty E:
     (m.6)
     (call (ref f.4) (call (quote #<procedure +>) (ref base.1) (ref m.6)))))))
 E-check-letrec:
+(lambda
+ (threshold.0 base.1)
+ (letrec
+  ((inc.2 (lambda (n.3) (call (quote #<procedure +>) (ref n.3) (quote 1)))))
+  (letrec
+   ((f.4
+     (lambda
+      (n.5)
+      (call
+       (quote #<procedure *>)
+       (if
+        (call (quote #<procedure <>) (ref threshold.0) (ref n.5))
+        (call (ref inc.2) (call (quote #<procedure *>) (quote 100) (ref n.5)))
+        (call (ref inc.2) (call (quote #<procedure *>) (quote 10) (ref n.5))))
+       (quote 2)))))
+   (lambda
+    (m.6)
+    (call (ref f.4) (call (quote #<procedure +>) (ref base.1) (ref m.6)))))))
+E-convert-letrec:
 (lambda
  (threshold.0 base.1)
  (letrec
@@ -861,6 +1276,33 @@ E-check-letrec:
     (call (quote #<procedure eqv?>) (ref tag.4) (quote two))
     (call (ref even?.0) (ref y.6))
     (call (ref even?.0) (call (quote #<procedure +>) (ref x.5) (ref y.6)))))))
+E-convert-letrec:
+(letrec
+ ((even?.0
+   (lambda
+    (n.1)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.1))
+     (quote #t)
+     (call (ref odd?.2) (call (quote #<procedure ->) (ref n.1) (quote 1))))))
+  (odd?.2
+   (lambda
+    (n.3)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.3))
+     (quote #f)
+     (call
+      (ref even?.0)
+      (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
+ (lambda
+  (tag.4 x.5 y.6)
+  (if
+   (call (quote #<procedure eqv?>) (ref tag.4) (quote one))
+   (call (ref even?.0) (ref x.5))
+   (if
+    (call (quote #<procedure eqv?>) (ref tag.4) (quote two))
+    (call (ref even?.0) (ref y.6))
+    (call (ref even?.0) (call (quote #<procedure +>) (ref x.5) (ref y.6)))))))
 
 S:
 (letrec
@@ -902,6 +1344,35 @@ pretty E:
      ((z.7 (call (quote #<procedure +>) (ref x.5) (ref y.6))))
      (call (ref even?.0) (ref z.7)))))))
 E-check-letrec:
+(letrec
+ ((even?.0
+   (lambda
+    (n.1)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.1))
+     (quote #t)
+     (call (ref odd?.2) (call (quote #<procedure ->) (ref n.1) (quote 1))))))
+  (odd?.2
+   (lambda
+    (n.3)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.3))
+     (quote #f)
+     (call
+      (ref even?.0)
+      (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
+ (lambda
+  (tag.4 x.5 y.6)
+  (if
+   (call (quote #<procedure eqv?>) (ref tag.4) (quote one))
+   (call (ref even?.0) (ref x.5))
+   (if
+    (call (quote #<procedure eqv?>) (ref tag.4) (quote two))
+    (call (ref even?.0) (ref y.6))
+    (letrec
+     ((z.7 (call (quote #<procedure +>) (ref x.5) (ref y.6))))
+     (call (ref even?.0) (ref z.7)))))))
+E-convert-letrec:
 (letrec
  ((even?.0
    (lambda
@@ -999,6 +1470,35 @@ E-check-letrec:
     (letrec
      ((z.7 (call (quote #<procedure +>) (ref x.5) (ref y.6) (quote 1))))
      (call (ref odd?.2) (ref z.7)))))))
+E-convert-letrec:
+(letrec
+ ((even?.0
+   (lambda
+    (n.1)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.1))
+     (quote #t)
+     (call (ref odd?.2) (call (quote #<procedure ->) (ref n.1) (quote 1))))))
+  (odd?.2
+   (lambda
+    (n.3)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.3))
+     (quote #f)
+     (call
+      (ref even?.0)
+      (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
+ (lambda
+  (tag.4 x.5 y.6)
+  (if
+   (call (quote #<procedure eqv?>) (ref tag.4) (quote one))
+   (call (ref even?.0) (ref x.5))
+   (if
+    (call (quote #<procedure eqv?>) (ref tag.4) (quote two))
+    (call (ref even?.0) (ref y.6))
+    (letrec
+     ((z.7 (call (quote #<procedure +>) (ref x.5) (ref y.6) (quote 1))))
+     (call (ref odd?.2) (ref z.7)))))))
 
 S:
 (letrec
@@ -1025,6 +1525,25 @@ pretty E:
       (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
  (ref even?.0))
 E-check-letrec:
+(letrec
+ ((even?.0
+   (lambda
+    (n.1)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.1))
+     (quote #t)
+     (call (ref odd?.2) (call (quote #<procedure ->) (ref n.1) (quote 1))))))
+  (odd?.2
+   (lambda
+    (n.3)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.3))
+     (quote #f)
+     (call
+      (ref even?.0)
+      (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
+ (ref even?.0))
+E-convert-letrec:
 (letrec
  ((even?.0
    (lambda
@@ -1087,6 +1606,25 @@ E-check-letrec:
       (ref even?.0)
       (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
  (call (quote #<procedure cons>) (ref even?.0) (ref odd?.2)))
+E-convert-letrec:
+(letrec
+ ((even?.0
+   (lambda
+    (n.1)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.1))
+     (quote #t)
+     (call (ref odd?.2) (call (quote #<procedure ->) (ref n.1) (quote 1))))))
+  (odd?.2
+   (lambda
+    (n.3)
+    (if
+     (call (quote #<procedure =>) (quote 0) (ref n.3))
+     (quote #f)
+     (call
+      (ref even?.0)
+      (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
+ (call (quote #<procedure cons>) (ref even?.0) (ref odd?.2)))
 
 S:
 (lambda
@@ -1117,6 +1655,27 @@ pretty E:
        (call (quote #<procedure ->) (ref n.4) (quote 1)))))))
   (call (quote #<procedure cons>) (ref even?.1) (ref odd?.3))))
 E-check-letrec:
+(lambda
+ (z.0)
+ (letrec
+  ((even?.1
+    (lambda
+     (n.2)
+     (if
+      (call (quote #<procedure =>) (ref z.0) (ref n.2))
+      (quote #t)
+      (call (ref odd?.3) (call (quote #<procedure ->) (ref n.2) (quote 1))))))
+   (odd?.3
+    (lambda
+     (n.4)
+     (if
+      (call (quote #<procedure =>) (ref z.0) (ref n.4))
+      (quote #f)
+      (call
+       (ref even?.1)
+       (call (quote #<procedure ->) (ref n.4) (quote 1)))))))
+  (call (quote #<procedure cons>) (ref even?.1) (ref odd?.3))))
+E-convert-letrec:
 (lambda
  (z.0)
  (letrec
@@ -1187,6 +1746,27 @@ E-check-letrec:
        (ref even?.0)
        (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
   (call (quote #<procedure cons>) (ref even?.0) (ref odd?.2))))
+E-convert-letrec:
+(lambda
+ ()
+ (letrec
+  ((even?.0
+    (lambda
+     (n.1)
+     (if
+      (call (quote #<procedure =>) (quote 0) (ref n.1))
+      (quote #t)
+      (call (ref odd?.2) (call (quote #<procedure ->) (ref n.1) (quote 1))))))
+   (odd?.2
+    (lambda
+     (n.3)
+     (if
+      (call (quote #<procedure =>) (quote 0) (ref n.3))
+      (quote #f)
+      (call
+       (ref even?.0)
+       (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
+  (call (quote #<procedure cons>) (ref even?.0) (ref odd?.2))))
 
 S:
 (lambda
@@ -1213,6 +1793,21 @@ pretty E:
       (quote 1)))))
   (call (ref q.6) (call (ref g.3)))))
 E-check-letrec:
+(lambda
+ (x.0)
+ (letrec
+  ((f.1 (lambda (a.2) (call (ref a.2) (ref x.0))))
+   (g.3 (lambda () (call (ref f.1) (call (ref h.4) (ref x.0)))))
+   (h.4 (lambda (z.5) (call (ref g.3))))
+   (q.6
+    (lambda
+     (y.7)
+     (call
+      (quote #<procedure +>)
+      (call (quote #<procedure vector-length>) (ref y.7))
+      (quote 1)))))
+  (call (ref q.6) (call (ref g.3)))))
+E-convert-letrec:
 (lambda
  (x.0)
  (letrec
@@ -1256,6 +1851,24 @@ pretty E:
    (call (ref q.6) (call (ref g.3)))
    (call (ref q.6) (call (ref h.4) (call (ref f.1) (call (ref g.3))))))))
 E-check-letrec:
+(lambda
+ (x.0)
+ (letrec
+  ((f.1 (lambda (a.2) (call (ref a.2) (ref x.0))))
+   (g.3 (lambda () (call (ref f.1) (call (ref h.4) (ref x.0)))))
+   (h.4 (lambda (z.5) (call (ref g.3))))
+   (q.6
+    (lambda
+     (y.7)
+     (call
+      (quote #<procedure +>)
+      (call (quote #<procedure vector-length>) (ref y.7))
+      (quote 1)))))
+  (call
+   (quote #<procedure vector>)
+   (call (ref q.6) (call (ref g.3)))
+   (call (ref q.6) (call (ref h.4) (call (ref f.1) (call (ref g.3))))))))
+E-convert-letrec:
 (lambda
  (x.0)
  (letrec
@@ -1321,6 +1934,25 @@ E-check-letrec:
    (ref q.6)
    (call (ref q.6) (call (ref g.3)))
    (call (ref q.6) (call (ref h.4) (call (ref f.1) (call (ref g.3))))))))
+E-convert-letrec:
+(lambda
+ (x.0)
+ (letrec
+  ((f.1 (lambda (a.2) (call (ref a.2) (ref x.0))))
+   (g.3 (lambda () (call (ref f.1) (call (ref h.4) (ref x.0)))))
+   (h.4 (lambda (z.5) (call (ref g.3))))
+   (q.6
+    (lambda
+     (y.7)
+     (call
+      (quote #<procedure +>)
+      (call (quote #<procedure vector-length>) (ref y.7))
+      (quote 1)))))
+  (call
+   (quote #<procedure vector>)
+   (ref q.6)
+   (call (ref q.6) (call (ref g.3)))
+   (call (ref q.6) (call (ref h.4) (call (ref f.1) (call (ref g.3))))))))
 
 S:
 (lambda
@@ -1353,6 +1985,27 @@ pretty E:
    (call (ref q.7) (call (ref g.4)))
    (call (ref q.7) (call (ref h.5) (call (ref f.2) (call (ref g.4))))))))
 E-check-letrec:
+(lambda
+ (x.0 y.1)
+ (letrec
+  ((f.2 (lambda (a.3) (call (ref a.3) (ref x.0))))
+   (g.4 (lambda () (call (ref f.2) (call (ref h.5) (ref x.0)))))
+   (h.5
+    (lambda
+     (z.6)
+     (call (quote #<procedure cons>) (call (ref g.4)) (ref y.1))))
+   (q.7
+    (lambda
+     (y.8)
+     (call
+      (quote #<procedure +>)
+      (call (quote #<procedure vector-length>) (ref y.8))
+      (quote 1)))))
+  (call
+   (quote #<procedure vector>)
+   (call (ref q.7) (call (ref g.4)))
+   (call (ref q.7) (call (ref h.5) (call (ref f.2) (call (ref g.4))))))))
+E-convert-letrec:
 (lambda
  (x.0 y.1)
  (letrec
@@ -1427,6 +2080,28 @@ E-check-letrec:
    (ref g.4)
    (call (ref q.7) (call (ref g.4)))
    (call (ref q.7) (call (ref h.5) (call (ref f.2) (call (ref g.4))))))))
+E-convert-letrec:
+(lambda
+ (x.0 y.1)
+ (letrec
+  ((f.2 (lambda (a.3) (call (ref a.3) (ref x.0))))
+   (g.4 (lambda () (call (ref f.2) (call (ref h.5) (ref x.0)))))
+   (h.5
+    (lambda
+     (z.6)
+     (call (quote #<procedure cons>) (call (ref g.4)) (ref y.1))))
+   (q.7
+    (lambda
+     (y.8)
+     (call
+      (quote #<procedure +>)
+      (call (quote #<procedure vector-length>) (ref y.8))
+      (quote 1)))))
+  (call
+   (quote #<procedure vector>)
+   (ref g.4)
+   (call (ref q.7) (call (ref g.4)))
+   (call (ref q.7) (call (ref h.5) (call (ref f.2) (call (ref g.4))))))))
 
 S:
 (lambda
@@ -1468,6 +2143,37 @@ pretty E:
    (call (ref h.4))
    (call (ref h.4)))))
 E-check-letrec:
+(lambda
+ (a.0 b.1)
+ (letrec
+  ((f.2 (lambda () (call (quote #<procedure vector>) (ref a.0) (ref b.1))))
+   (g.3
+    (lambda
+     ()
+     (call
+      (quote #<procedure vector>)
+      (ref a.0)
+      (ref b.1)
+      (call (ref f.2))
+      (call (ref f.2)))))
+   (h.4
+    (lambda
+     ()
+     (call
+      (quote #<procedure vector>)
+      (ref a.0)
+      (ref b.1)
+      (call (ref f.2))
+      (call (ref f.2))))))
+  (call
+   (quote #<procedure vector>)
+   (ref a.0)
+   (ref b.1)
+   (call (ref g.3))
+   (call (ref g.3))
+   (call (ref h.4))
+   (call (ref h.4)))))
+E-convert-letrec:
 (lambda
  (a.0 b.1)
  (letrec
@@ -1569,6 +2275,37 @@ E-check-letrec:
    (call (ref g.3))
    (call (ref h.4))
    (call (ref h.4)))))
+E-convert-letrec:
+(lambda
+ (a.0 b.1)
+ (letrec
+  ((f.2 (lambda () (call (quote #<procedure vector>) (ref a.0) (ref b.1))))
+   (g.3
+    (lambda
+     ()
+     (call
+      (quote #<procedure vector>)
+      (ref a.0)
+      (ref b.1)
+      (call (ref f.2))
+      (call (ref f.2)))))
+   (h.4
+    (lambda
+     ()
+     (call
+      (quote #<procedure vector>)
+      (ref a.0)
+      (ref b.1)
+      (call (ref g.3))
+      (call (ref g.3))))))
+  (call
+   (quote #<procedure vector>)
+   (ref a.0)
+   (ref b.1)
+   (call (ref g.3))
+   (call (ref g.3))
+   (call (ref h.4))
+   (call (ref h.4)))))
 
 S:
 (lambda
@@ -1616,6 +2353,40 @@ pretty E:
      (call (ref h.4))
      (call (ref h.4)))))))
 E-check-letrec:
+(lambda
+ (a.0 b.1)
+ (letrec
+  ((f.2 (lambda () (call (quote #<procedure vector>) (ref a.0) (ref b.1)))))
+  (lambda
+   ()
+   (letrec
+    ((g.3
+      (lambda
+       ()
+       (call
+        (quote #<procedure vector>)
+        (ref a.0)
+        (ref b.1)
+        (call (ref f.2))
+        (call (ref f.2)))))
+     (h.4
+      (lambda
+       ()
+       (call
+        (quote #<procedure vector>)
+        (ref a.0)
+        (ref b.1)
+        (call (ref g.3))
+        (call (ref g.3))))))
+    (call
+     (quote #<procedure vector>)
+     (ref a.0)
+     (ref b.1)
+     (call (ref g.3))
+     (call (ref g.3))
+     (call (ref h.4))
+     (call (ref h.4)))))))
+E-convert-letrec:
 (lambda
  (a.0 b.1)
  (letrec
@@ -1728,6 +2499,40 @@ E-check-letrec:
      (call (ref g.3))
      (call (ref h.4))
      (call (ref h.4)))))))
+E-convert-letrec:
+(lambda
+ (a.0 b.1)
+ (letrec
+  ((f.2 (lambda () (call (quote #<procedure vector>) (ref a.0) (ref b.1))))
+   (g.3
+    (lambda
+     ()
+     (call
+      (quote #<procedure vector>)
+      (ref a.0)
+      (ref b.1)
+      (call (ref f.2))
+      (call (ref f.2))))))
+  (lambda
+   ()
+   (letrec
+    ((h.4
+      (lambda
+       ()
+       (call
+        (quote #<procedure vector>)
+        (ref a.0)
+        (ref b.1)
+        (call (ref g.3))
+        (call (ref g.3))))))
+    (call
+     (quote #<procedure vector>)
+     (ref a.0)
+     (ref b.1)
+     (call (ref g.3))
+     (call (ref g.3))
+     (call (ref h.4))
+     (call (ref h.4)))))))
 
 S:
 (letrec
@@ -1756,6 +2561,15 @@ E-check-letrec:
   (e.4 (lambda () (call (ref f.5))))
   (f.5 (lambda () (quote f))))
  (call (ref f.5)))
+E-convert-letrec:
+(letrec
+ ((a.0 (lambda () (call (ref b.1))))
+  (b.1 (lambda () (call (ref c.2))))
+  (c.2 (lambda () (call (ref d.3))))
+  (d.3 (lambda () (call (ref e.4))))
+  (e.4 (lambda () (call (ref f.5))))
+  (f.5 (lambda () (quote f))))
+ (call (ref f.5)))
 
 S:
 (letrec
@@ -1776,6 +2590,15 @@ pretty E:
   (f.5 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
 E-check-letrec:
+(letrec
+ ((a.0 (lambda () (call (ref b.1))))
+  (b.1 (lambda () (call (ref c.2))))
+  (c.2 (lambda () (call (ref d.3))))
+  (d.3 (lambda () (call (ref e.4))))
+  (e.4 (lambda () (call (ref f.5))))
+  (f.5 (lambda () (call (ref a.0)))))
+ (call (ref f.5)))
+E-convert-letrec:
 (letrec
  ((a.0 (lambda () (call (ref b.1))))
   (b.1 (lambda () (call (ref c.2))))
@@ -1818,6 +2641,17 @@ E-check-letrec:
   (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
+E-convert-letrec:
+(letrec
+ ((a.0 (lambda () (if (quote a) (call (ref h.7)) (call (ref b.1)))))
+  (b.1 (lambda () (if (quote b) (call (ref c.2)) (call (ref d.3)))))
+  (c.2 (lambda () (if (quote c) (call (ref d.3)) (call (ref e.4)))))
+  (d.3 (lambda () (if (quote d) (call (ref a.0)) (call (ref e.4)))))
+  (e.4 (lambda () (if (quote e) (call (ref g.6)) (call (ref f.5)))))
+  (f.5 (lambda () (if (quote f) (call (ref g.6)) (call (ref b.1)))))
+  (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
+  (h.7 (lambda () (call (ref a.0)))))
+ (call (ref f.5)))
 
 S:
 (letrec
@@ -1842,6 +2676,17 @@ pretty E:
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
 E-check-letrec:
+(letrec
+ ((a.0 (lambda () (if (quote a) (call (ref b.1)) (call (ref c.2)))))
+  (b.1 (lambda () (if (quote b) (call (ref c.2)) (call (ref d.3)))))
+  (c.2 (lambda () (if (quote c) (call (ref d.3)) (call (ref e.4)))))
+  (d.3 (lambda () (if (quote d) (call (ref b.1)) (call (ref e.4)))))
+  (e.4 (lambda () (if (quote e) (call (ref c.2)) (call (ref f.5)))))
+  (f.5 (lambda () (if (quote f) (call (ref g.6)) (call (ref c.2)))))
+  (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
+  (h.7 (lambda () (call (ref a.0)))))
+ (call (ref f.5)))
+E-convert-letrec:
 (letrec
  ((a.0 (lambda () (if (quote a) (call (ref b.1)) (call (ref c.2)))))
   (b.1 (lambda () (if (quote b) (call (ref c.2)) (call (ref d.3)))))
@@ -1888,6 +2733,29 @@ pretty E:
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
 E-check-letrec:
+(letrec
+ ((a.0 (lambda () (if (quote a) (call (ref b.1)) (call (ref c.2)))))
+  (b.1 (lambda () (if (quote b) (call (ref c.2)) (call (ref d.3)))))
+  (c.2 (lambda () (if (quote c) (call (ref d.3)) (call (ref e.4)))))
+  (d.3
+   (lambda
+    ()
+    (if
+     (quote d)
+     (call (quote #<procedure cons>) (quote d) (call (ref b.1)))
+     (call (ref e.4)))))
+  (e.4
+   (lambda
+    ()
+    (if
+     (quote e)
+     (call (quote #<procedure cons>) (quote e) (call (ref c.2)))
+     (call (ref f.5)))))
+  (f.5 (lambda () (if (quote f) (call (ref g.6)) (call (ref c.2)))))
+  (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
+  (h.7 (lambda () (call (ref a.0)))))
+ (call (ref f.5)))
+E-convert-letrec:
 (letrec
  ((a.0 (lambda () (if (quote a) (call (ref b.1)) (call (ref c.2)))))
   (b.1 (lambda () (if (quote b) (call (ref c.2)) (call (ref d.3)))))
@@ -1968,6 +2836,29 @@ E-check-letrec:
   (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
+E-convert-letrec:
+(letrec
+ ((a.0 (lambda () (if (quote a) (call (ref b.1)) (call (ref c.2)))))
+  (b.1 (lambda () (if (quote b) (call (ref c.2)) (call (ref d.3)))))
+  (c.2 (lambda () (if (quote c) (call (ref d.3)) (call (ref e.4)))))
+  (d.3
+   (lambda
+    ()
+    (if
+     (quote d)
+     (call (quote #<procedure cons>) (quote d) (call (ref b.1)))
+     (call (ref e.4)))))
+  (e.4
+   (lambda
+    ()
+    (if
+     (quote e)
+     (call (quote #<procedure cons>) (quote e) (call (ref c.2)))
+     (call (ref f.5)))))
+  (f.5 (lambda () (if (quote f) (call (ref c.2)) (call (ref g.6)))))
+  (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
+  (h.7 (lambda () (call (ref a.0)))))
+ (call (ref f.5)))
 
 S:
 (letrec
@@ -1985,6 +2876,17 @@ pretty E:
      (quote 1)))))
  (ref f.2))
 E-check-letrec:
+(letrec
+ ((g.0 (lambda (y.1) (call (quote #<procedure ->) (ref y.1) (quote 1))))
+  (f.2
+   (lambda
+    (b.3)
+    (call
+     (quote #<procedure +>)
+     (if (ref b.3) (call (ref g.0) (quote 13)) (call (ref g.0) (quote 15)))
+     (quote 1)))))
+ (ref f.2))
+E-convert-letrec:
 (letrec
  ((g.0 (lambda (y.1) (call (quote #<procedure ->) (ref y.1) (quote 1))))
   (f.2
@@ -2024,6 +2926,25 @@ pretty E:
       (call (ref g.0) (quote 15) (ref k0.6)))))))
  (ref f.3))
 E-check-letrec:
+(letrec
+ ((g.0
+   (lambda
+    (y.1 k.2)
+    (call (ref k.2) (call (quote #<procedure ->) (ref y.1) (quote 1)))))
+  (f.3
+   (lambda
+    (b.4 k.5)
+    (letrec
+     ((k0.6
+       (lambda
+        (x.7)
+        (call (ref k.5) (call (quote #<procedure +>) (ref x.7) (quote 1))))))
+     (if
+      (ref b.4)
+      (call (ref g.0) (quote 13) (ref k0.6))
+      (call (ref g.0) (quote 15) (ref k0.6)))))))
+ (ref f.3))
+E-convert-letrec:
 (letrec
  ((g.0
    (lambda
@@ -2090,6 +3011,25 @@ E-check-letrec:
       (call (ref g.5) (quote 13))
       (call (ref g.5) (quote 15)))))))
  (ref f.0))
+E-convert-letrec:
+(letrec
+ ((f.0
+   (lambda
+    (b.1 k.2)
+    (letrec
+     ((k0.3
+       (lambda
+        (x.4)
+        (call (ref k.2) (call (quote #<procedure +>) (ref x.4) (quote 1)))))
+      (g.5
+       (lambda
+        (y.6 k.7)
+        (call (ref k0.3) (call (quote #<procedure ->) (ref y.6) (quote 1))))))
+     (if
+      (ref b.1)
+      (call (ref g.5) (quote 13))
+      (call (ref g.5) (quote 15)))))))
+ (ref f.0))
 
 S:
 (letrec
@@ -2105,6 +3045,13 @@ pretty E:
   (g.2 (lambda () (quote g))))
  (call (quote #<procedure cons>) (quote 111) (ref fm.0)))
 E-check-letrec:
+(letrec
+ ((fm.0
+   (lambda () (call (quote #<procedure cons>) (quote fm) (call (ref f.1)))))
+  (f.1 (lambda () (call (ref g.2))))
+  (g.2 (lambda () (quote g))))
+ (call (quote #<procedure cons>) (quote 111) (ref fm.0)))
+E-convert-letrec:
 (letrec
  ((fm.0
    (lambda () (call (quote #<procedure cons>) (quote fm) (call (ref f.1)))))
@@ -2145,6 +3092,19 @@ E-check-letrec:
   (g.2 (lambda () (if (quote ?) (call (ref f.1)) (call (ref h.3)))))
   (h.3 (lambda () (quote h))))
  (call (quote #<procedure cons>) (quote 222) (ref fm.0)))
+E-convert-letrec:
+(letrec
+ ((fm.0
+   (lambda
+    ()
+    (call
+     (quote #<procedure cons>)
+     (quote fm)
+     (if (quote ?) (call (ref f.1)) (call (ref g.2))))))
+  (f.1 (lambda () (if (quote ?) (call (ref g.2)) (call (ref h.3)))))
+  (g.2 (lambda () (if (quote ?) (call (ref f.1)) (call (ref h.3)))))
+  (h.3 (lambda () (quote h))))
+ (call (quote #<procedure cons>) (quote 222) (ref fm.0)))
 
 S:
 (letrec
@@ -2166,6 +3126,17 @@ pretty E:
   (h.4 (lambda () (quote h))))
  (call (quote #<procedure cons>) (quote 333) (ref fm.0)))
 E-check-letrec:
+(letrec
+ ((fm.0
+   (lambda
+    ()
+    (call (quote #<procedure cons>) (call (ref f.1)) (call (ref f.1)))))
+  (f.1 (lambda () (if (quote ??) (call (ref g1.2)) (call (ref g2.3)))))
+  (g1.2 (lambda () (call (ref h.4))))
+  (g2.3 (lambda () (call (ref h.4))))
+  (h.4 (lambda () (quote h))))
+ (call (quote #<procedure cons>) (quote 333) (ref fm.0)))
+E-convert-letrec:
 (letrec
  ((fm.0
    (lambda
@@ -2231,6 +3202,49 @@ pretty E:
     (ref g.11))))
  (lambda x*.17 (ref x*.17)))
 E-check-letrec:
+(call
+ (lambda
+  (list.0)
+  (letrec
+   ((abx.1
+     (lambda
+      (a.2 b.3 . x*.4)
+      (call
+       (ref list.0)
+       (quote a)
+       (ref a.2)
+       (quote b)
+       (ref b.3)
+       (quote x*)
+       (ref x*.4))))
+    (e.5
+     (case-lambda
+      (() (quote e0))
+      ((x.6 y.7)
+       (if (ref x.6) (call (ref f.8) (ref y.7) (quote 0)) (quote e)))))
+    (f.8
+     (case-lambda
+      (() (quote f0))
+      ((x.9 y.10)
+       (if (ref x.9) (call (ref g.11) (ref y.10) (quote 11)) (quote f)))))
+    (g.11
+     (case-lambda
+      (() (quote g0))
+      ((x.12 y.13)
+       (if (ref x.12) (call (ref h.14) (ref y.13) (quote 22)) (quote g)))))
+    (h.14
+     (case-lambda
+      (() (quote h0))
+      ((x.15 y.16)
+       (if (ref x.15) (quote h) (call (ref f.8) (ref y.16) (quote 33)))))))
+   (call
+    (ref list.0)
+    (call (ref abx.1) (quote 1) (quote 2) (quote 3) (quote 4) (quote 5))
+    (call (ref f.8) (quote 6))
+    (ref e.5)
+    (ref g.11))))
+ (lambda x*.17 (ref x*.17)))
+E-convert-letrec:
 (call
  (lambda
   (list.0)
