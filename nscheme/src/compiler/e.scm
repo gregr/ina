@@ -72,6 +72,18 @@
 (define (lb*-map f lb*) (map (lambda (lb) (f (let-binding-lhs lb) (let-binding-rhs lb))) lb*))
 (define (lb*-lhs-map f lb*) (lb*-map (lambda (lhs rhs) (let-binding (f lhs) rhs)) lb*))
 (define (lb*-rhs-map f lb*) (lb*-map (lambda (lhs rhs) (let-binding lhs (f rhs))) lb*))
+(define (lb*-foldl f acc lb*)
+  (let loop ((lb* lb*) (acc acc))
+    (if (null? lb*)
+        acc
+        (let ((lb (car lb*)))
+          (loop (cdr lb*) (f (let-binding-lhs lb) (let-binding-rhs lb) acc))))))
+(define (lb*-foldr f z lb*)
+  (let loop ((lb* lb*))
+    (if (null? lb*)
+        z
+        (let ((lb (car lb*)))
+          (f (let-binding-lhs lb) (let-binding-rhs lb) (loop (cdr lb*)))))))
 (define (clc*-for-each f clc*)
   (for-each (lambda (clc) (f (cl-clause-param clc) (cl-clause-body clc))) clc*))
 (define (clc*-map f clc*)
