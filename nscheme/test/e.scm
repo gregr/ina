@@ -152,7 +152,13 @@
         (pretty-write (E-pretty-uid e))
         (displayln "E-bind-lambda:")
         (let ((e (E-bind-lambda e)))
-          (pretty-write (E-pretty-uid e))))))
+          (E-distinguish-variable-names! e)
+          (pretty-write (E-pretty e))
+          (displayln "E-compute-free-variables!:")
+          (E-compute-free-variables! e)
+          (pretty-write
+            (alist-map (lambda (x clo) (list (evar-name x) (map evar-name (eclosure-fv* clo))))
+                       (E-var=>closure* e)))))))
   (newline))
 
 (define (S-test s)

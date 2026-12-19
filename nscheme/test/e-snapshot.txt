@@ -8,6 +8,8 @@ E-convert-letrec:
 (quote 123)
 E-bind-lambda:
 (quote 123)
+E-compute-free-variables!:
+()
 
 S:
 (+ 1 2)
@@ -19,6 +21,8 @@ E-convert-letrec:
 (call (quote #<procedure +>) (quote 1) (quote 2))
 E-bind-lambda:
 (call (quote #<procedure +>) (quote 1) (quote 2))
+E-compute-free-variables!:
+()
 
 S:
 (lambda (#f #f) 5)
@@ -30,6 +34,8 @@ E-convert-letrec:
 (lambda (_.0 _.1) (quote 5))
 E-bind-lambda:
 (letrec ((_.0 (lambda (_.1 _.2) (quote 5)))) (ref _.0))
+E-compute-free-variables!:
+((_.0 ()))
 
 S:
 (lambda (a b) (let ((c 3)) (+ (* a b) c)))
@@ -83,6 +89,8 @@ E-bind-lambda:
       (ref _.3))
      (quote 3)))))
  (ref _.0))
+E-compute-free-variables!:
+((_.3 (b.2 a.1)) (_.0 ()))
 
 S:
 (let
@@ -169,6 +177,8 @@ E-bind-lambda:
  (letrec
   ((_.7 (lambda (x.8) (if (ref x.8) (quote #f) (quote #t)))))
   (ref _.7)))
+E-compute-free-variables!:
+((_.7 ()) (loop.4 (loop.4 not.1)) (sum-to-n.2 (loop.4)) (_.0 ()))
 
 S:
 (let
@@ -296,6 +306,12 @@ E-bind-lambda:
  (letrec
   ((_.10 (lambda (x.11) (if (ref x.11) (quote #f) (quote #t)))))
   (ref _.10)))
+E-compute-free-variables!:
+((_.10 ())
+ (_.7 (loop.4 not.1))
+ (loop.4 (loop.4 not.1))
+ (sum-to-n.2 (loop.4))
+ (_.0 ()))
 
 S:
 (let
@@ -497,6 +513,15 @@ E-bind-lambda:
       (quote 0)
       (ref x.18)))))
   (ref _.16)))
+E-compute-free-variables!:
+((_.16 ())
+ (_.14 ())
+ (_.12 ())
+ (loop.10 (loop.10 unbox.2 total.9 set-box!.3))
+ (_.8 (n.7 unbox.2 set-box!.3))
+ (_.6 (box.1 unbox.2 set-box!.3))
+ (_.4 ())
+ (_.0 ()))
 
 S:
 (let ((a 1)) (letrec ((b (lambda () d)) (c b) (d 5)) c))
@@ -547,6 +572,8 @@ E-bind-lambda:
         (prim-call mvector-ref (ref c.2) (quote 0))))))))
   (ref _.0))
  (quote 1))
+E-compute-free-variables!:
+((b.4 (d.3)) (_.0 ()))
 
 S:
 (let ((a 1)) (letrec ((b (lambda () (cons d c))) (c b) (d e) (e 5)) c))
@@ -677,6 +704,8 @@ E-bind-lambda:
         (prim-call mvector-ref (ref c.3) (quote 0))))))))
   (ref _.0))
  (quote 1))
+E-compute-free-variables!:
+((b.6 (c.3 d.4)) (_.0 ()))
 
 S:
 (let
@@ -847,6 +876,8 @@ E-bind-lambda:
         (prim-call mvector-ref (ref p.4) (quote 0))))))))
   (ref _.0))
  (quote 1))
+E-compute-free-variables!:
+((b.6 (c.3 d.5 init?.2)) (_.0 ()))
 
 S:
 (let
@@ -1071,6 +1102,8 @@ E-bind-lambda:
         (prim-call mvector-ref (ref p.5) (quote 0))))))))
   (ref _.0))
  (quote 1))
+E-compute-free-variables!:
+((b.7 (c.4 init?.2 d.6 init?.3)) (_.0 ()))
 
 S:
 (let
@@ -1252,6 +1285,8 @@ E-bind-lambda:
         (prim-call mvector-ref (ref p.4) (quote 0))))))))
   (ref _.0))
  (quote 1))
+E-compute-free-variables!:
+((z.7 (p.4)) (b.6 (c.3 d.5 init?.2 p.4)) (_.0 ()))
 
 S:
 (let
@@ -1496,6 +1531,8 @@ E-bind-lambda:
         (prim-call mvector-ref (ref p.5) (quote 0))))))))
   (ref _.0))
  (quote 1))
+E-compute-free-variables!:
+((z.8 (p.5 init?.2)) (b.7 (c.4 d.6 init?.3 p.5 init?.2)) (_.0 ()))
 
 S:
 (let
@@ -1752,6 +1789,11 @@ E-bind-lambda:
         (prim-call mvector-ref (ref p.5) (quote 0))))))))
   (ref _.0))
  (quote 1))
+E-compute-free-variables!:
+((_.9 (z.8 c.4 d.6 init?.3))
+ (z.8 (p.5 init?.2))
+ (b.7 (c.4 d.6 init?.3 p.5 init?.2))
+ (_.0 ()))
 
 S:
 (letrec
@@ -1830,6 +1872,8 @@ E-bind-lambda:
       (m.5)
       (call (ref f.2) (call (quote #<procedure +>) (quote 20) (ref m.5))))))
    (ref _.4))))
+E-compute-free-variables!:
+((_.4 ()) (f.2 ()) (inc.0 ()))
 
 S:
 (lambda
@@ -1929,6 +1973,8 @@ E-bind-lambda:
            (call (quote #<procedure +>) (ref base.2) (ref m.8))))))
        (ref _.7)))))))
  (ref _.0))
+E-compute-free-variables!:
+((_.7 (base.2 f.5)) (f.5 (inc.3 threshold.1)) (inc.3 ()) (_.0 ()))
 
 S:
 (letrec
@@ -2053,6 +2099,8 @@ E-bind-lambda:
         (ref even?.0)
         (call (quote #<procedure +>) (ref x.6) (ref y.7))))))))
   (ref _.4)))
+E-compute-free-variables!:
+((_.4 ()) (odd?.2 ()) (even?.0 ()))
 
 S:
 (letrec
@@ -2197,6 +2245,8 @@ E-bind-lambda:
           (ref even?.0)
           (prim-call mvector-ref (ref z.8) (quote 0))))))))))
   (ref _.4)))
+E-compute-free-variables!:
+((_.4 ()) (odd?.2 ()) (even?.0 ()))
 
 S:
 (letrec
@@ -2341,6 +2391,8 @@ E-bind-lambda:
           (ref odd?.2)
           (prim-call mvector-ref (ref z.8) (quote 0))))))))))
   (ref _.4)))
+E-compute-free-variables!:
+((_.4 ()) (odd?.2 ()) (even?.0 ()))
 
 S:
 (letrec
@@ -2423,6 +2475,8 @@ E-bind-lambda:
       (ref even?.0)
       (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
  (ref even?.0))
+E-compute-free-variables!:
+((odd?.2 ()) (even?.0 ()))
 
 S:
 (letrec
@@ -2505,6 +2559,8 @@ E-bind-lambda:
       (ref even?.0)
       (call (quote #<procedure ->) (ref n.3) (quote 1)))))))
  (call (quote #<procedure cons>) (ref even?.0) (ref odd?.2)))
+E-compute-free-variables!:
+((odd?.2 ()) (even?.0 ()))
 
 S:
 (lambda
@@ -2602,6 +2658,8 @@ E-bind-lambda:
           (call (quote #<procedure ->) (ref n.5) (quote 1)))))))
      (call (quote #<procedure cons>) (ref even?.2) (ref odd?.4))))))
  (ref _.0))
+E-compute-free-variables!:
+((odd?.4 (even?.2 z.1)) (even?.2 (odd?.4 z.1)) (_.0 ()))
 
 S:
 (lambda
@@ -2699,6 +2757,8 @@ E-bind-lambda:
           (call (quote #<procedure ->) (ref n.4) (quote 1)))))))
      (call (quote #<procedure cons>) (ref even?.1) (ref odd?.3))))))
  (ref _.0))
+E-compute-free-variables!:
+((odd?.3 (even?.1)) (even?.1 (odd?.3)) (_.0 ()))
 
 S:
 (lambda
@@ -2772,6 +2832,8 @@ E-bind-lambda:
          (quote 1)))))
      (call (ref q.7) (call (ref g.4)))))))
  (ref _.0))
+E-compute-free-variables!:
+((q.7 ()) (h.5 (g.4)) (g.4 (x.1 h.5 f.2)) (f.2 (x.1)) (_.0 ()))
 
 S:
 (lambda
@@ -2857,6 +2919,8 @@ E-bind-lambda:
       (call (ref q.7) (call (ref g.4)))
       (call (ref q.7) (call (ref h.5) (call (ref f.2) (call (ref g.4))))))))))
  (ref _.0))
+E-compute-free-variables!:
+((q.7 ()) (h.5 (g.4)) (g.4 (x.1 h.5 f.2)) (f.2 (x.1)) (_.0 ()))
 
 S:
 (lambda
@@ -2946,6 +3010,8 @@ E-bind-lambda:
       (call (ref q.7) (call (ref g.4)))
       (call (ref q.7) (call (ref h.5) (call (ref f.2) (call (ref g.4))))))))))
  (ref _.0))
+E-compute-free-variables!:
+((q.7 ()) (h.5 (g.4)) (g.4 (x.1 h.5 f.2)) (f.2 (x.1)) (_.0 ()))
 
 S:
 (lambda
@@ -3043,6 +3109,8 @@ E-bind-lambda:
       (call (ref q.8) (call (ref g.5)))
       (call (ref q.8) (call (ref h.6) (call (ref f.3) (call (ref g.5))))))))))
  (ref _.0))
+E-compute-free-variables!:
+((q.8 ()) (h.6 (y.2 g.5)) (g.5 (x.1 h.6 f.3)) (f.3 (x.1)) (_.0 ()))
 
 S:
 (lambda
@@ -3144,6 +3212,8 @@ E-bind-lambda:
       (call (ref q.8) (call (ref g.5)))
       (call (ref q.8) (call (ref h.6) (call (ref f.3) (call (ref g.5))))))))))
  (ref _.0))
+E-compute-free-variables!:
+((q.8 ()) (h.6 (y.2 g.5)) (g.5 (x.1 h.6 f.3)) (f.3 (x.1)) (_.0 ()))
 
 S:
 (lambda
@@ -3280,6 +3350,8 @@ E-bind-lambda:
       (call (ref h.5))
       (call (ref h.5)))))))
  (ref _.0))
+E-compute-free-variables!:
+((h.5 (f.3 b.2 a.1)) (g.4 (f.3 b.2 a.1)) (f.3 (b.2 a.1)) (_.0 ()))
 
 S:
 (lambda
@@ -3416,6 +3488,8 @@ E-bind-lambda:
       (call (ref h.5))
       (call (ref h.5)))))))
  (ref _.0))
+E-compute-free-variables!:
+((h.5 (g.4 b.2 a.1)) (g.4 (f.3 b.2 a.1)) (f.3 (b.2 a.1)) (_.0 ()))
 
 S:
 (lambda
@@ -3571,6 +3645,12 @@ E-bind-lambda:
            (call (ref h.6)))))))
       (ref _.4))))))
  (ref _.0))
+E-compute-free-variables!:
+((h.6 (g.5 b.2 a.1))
+ (g.5 (f.3 b.2 a.1))
+ (_.4 (f.3 b.2 a.1))
+ (f.3 (b.2 a.1))
+ (_.0 ()))
 
 S:
 (lambda
@@ -3724,6 +3804,12 @@ E-bind-lambda:
            (call (ref h.6)))))))
       (ref _.5))))))
  (ref _.0))
+E-compute-free-variables!:
+((h.6 (g.4 b.2 a.1))
+ (_.5 (g.4 b.2 a.1))
+ (g.4 (f.3 b.2 a.1))
+ (f.3 (b.2 a.1))
+ (_.0 ()))
 
 S:
 (letrec
@@ -3770,6 +3856,8 @@ E-bind-lambda:
   (e.4 (lambda () (call (ref f.5))))
   (f.5 (lambda () (quote f))))
  (call (ref f.5)))
+E-compute-free-variables!:
+((f.5 ()) (e.4 ()) (d.3 ()) (c.2 ()) (b.1 ()) (a.0 ()))
 
 S:
 (letrec
@@ -3816,6 +3904,8 @@ E-bind-lambda:
   (e.4 (lambda () (call (ref f.5))))
   (f.5 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
+E-compute-free-variables!:
+((f.5 ()) (e.4 ()) (d.3 ()) (c.2 ()) (b.1 ()) (a.0 ()))
 
 S:
 (letrec
@@ -3872,6 +3962,8 @@ E-bind-lambda:
   (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
+E-compute-free-variables!:
+((h.7 ()) (g.6 ()) (f.5 ()) (e.4 ()) (d.3 ()) (c.2 ()) (b.1 ()) (a.0 ()))
 
 S:
 (letrec
@@ -3928,6 +4020,8 @@ E-bind-lambda:
   (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
+E-compute-free-variables!:
+((h.7 ()) (g.6 ()) (f.5 ()) (e.4 ()) (d.3 ()) (c.2 ()) (b.1 ()) (a.0 ()))
 
 S:
 (letrec
@@ -4032,6 +4126,8 @@ E-bind-lambda:
   (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
+E-compute-free-variables!:
+((h.7 ()) (g.6 ()) (f.5 ()) (e.4 ()) (d.3 ()) (c.2 ()) (b.1 ()) (a.0 ()))
 
 S:
 (letrec
@@ -4136,6 +4232,8 @@ E-bind-lambda:
   (g.6 (lambda () (if (quote g) (call (ref b.1)) (call (ref h.7)))))
   (h.7 (lambda () (call (ref a.0)))))
  (call (ref f.5)))
+E-compute-free-variables!:
+((h.7 ()) (g.6 ()) (f.5 ()) (e.4 ()) (d.3 ()) (c.2 ()) (b.1 ()) (a.0 ()))
 
 S:
 (letrec
@@ -4185,6 +4283,8 @@ E-bind-lambda:
      (if (ref b.3) (call (ref g.0) (quote 13)) (call (ref g.0) (quote 15)))
      (quote 1)))))
  (ref f.2))
+E-compute-free-variables!:
+((f.2 ()) (g.0 ()))
 
 S:
 (letrec
@@ -4270,6 +4370,8 @@ E-bind-lambda:
       (call (ref g.0) (quote 13) (ref k0.6))
       (call (ref g.0) (quote 15) (ref k0.6)))))))
  (ref f.3))
+E-compute-free-variables!:
+((k0.6 (k.5)) (f.3 ()) (g.0 ()))
 
 S:
 (letrec
@@ -4356,6 +4458,8 @@ E-bind-lambda:
       (call (ref g.5) (quote 13))
       (call (ref g.5) (quote 15)))))))
  (ref f.0))
+E-compute-free-variables!:
+((g.5 (k0.3)) (k0.3 (k.2)) (f.0 ()))
 
 S:
 (letrec
@@ -4391,6 +4495,8 @@ E-bind-lambda:
   (f.1 (lambda () (call (ref g.2))))
   (g.2 (lambda () (quote g))))
  (call (quote #<procedure cons>) (quote 111) (ref fm.0)))
+E-compute-free-variables!:
+((g.2 ()) (f.1 ()) (fm.0 ()))
 
 S:
 (letrec
@@ -4451,6 +4557,8 @@ E-bind-lambda:
   (g.2 (lambda () (if (quote ?) (call (ref f.1)) (call (ref h.3)))))
   (h.3 (lambda () (quote h))))
  (call (quote #<procedure cons>) (quote 222) (ref fm.0)))
+E-compute-free-variables!:
+((h.3 ()) (g.2 ()) (f.1 ()) (fm.0 ()))
 
 S:
 (letrec
@@ -4504,6 +4612,8 @@ E-bind-lambda:
   (g2.3 (lambda () (call (ref h.4))))
   (h.4 (lambda () (quote h))))
  (call (quote #<procedure cons>) (quote 333) (ref fm.0)))
+E-compute-free-variables!:
+((h.4 ()) (g2.3 ()) (g1.2 ()) (f.1 ()) (fm.0 ()))
 
 S:
 (let
@@ -4690,4 +4800,12 @@ E-bind-lambda:
        (ref g.12))))))
   (ref _.0))
  (letrec ((_.18 (lambda x*.19 (ref x*.19)))) (ref _.18)))
+E-compute-free-variables!:
+((_.18 ())
+ (h.15 (f.9))
+ (g.12 (h.15))
+ (f.9 (g.12))
+ (e.6 (f.9))
+ (abx.2 (list.1))
+ (_.0 ()))
 
